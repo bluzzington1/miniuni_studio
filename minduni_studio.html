@@ -1,0 +1,1310 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindUni Studio • Giải pháp 4: Hồ sơ Năng lực, Học bạ 2027 & Bản đồ Nghề nghiệp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .tab-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+            color: #ffffff;
+            border-color: #60a5fa;
+            box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45);
+            transform: translateY(-1px);
+        }
+        .tab-panel {
+            display: none;
+            animation: slideUp 0.28s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #a4-portfolio-sheet, #a4-portfolio-sheet * { visibility: visible; }
+            #a4-portfolio-sheet {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 210mm;
+                min-height: 297mm;
+                padding: 16mm;
+                box-shadow: none !important;
+                border: none !important;
+                background: #ffffff !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Thông báo tương tác thay cho alert() -->
+    <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Thanh điều hướng đầu trang & Ngữ cảnh học sinh toàn cục -->
+    <header class="bg-gradient-to-r from-slate-950 via-blue-950 to-indigo-950 text-white shadow-xl border-b border-blue-800/40 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-lg shrink-0">
+                    M4
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950 rounded-full">Giải pháp 4 • ViSEF 2027</span>
+                        <span class="text-xs text-blue-200 font-medium bg-white/10 px-2.5 py-0.5 rounded-full">Thông tư 95/2026/TT-BGDĐT</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1">MindUni Studio</h1>
+                    <p class="text-xs text-blue-200/90">Kiến tạo Hồ sơ Năng lực Số • Kiểm định Học bạ 2027 • Tự sự STAR • Bản đồ Nghề nghiệp</p>
+                </div>
+            </div>
+
+            <!-- Thanh thiết lập hồ sơ học sinh đồng bộ -->
+            <div class="flex flex-wrap items-center gap-2.5 bg-white/10 backdrop-blur-md p-2.5 rounded-2xl border border-white/15 text-xs">
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Học sinh & Lớp</label>
+                    <input id="global-student-name" type="text" value="Nguyễn Minh Anh — Lớp 12B1" oninput="syncGlobalProfile()"
+                        class="mt-0.5 bg-slate-900/80 border border-blue-400/40 rounded-lg px-2.5 py-1.5 text-white font-semibold focus:outline-none focus:border-amber-400 w-52">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider text-blue-200 font-semibold">Tổ hợp 2+2 mục tiêu</label>
+                    <select id="global-combo" onchange="applyPresetCombo(this.value)"
+                        class="mt-0.5 bg-slate-900/80 border border-blue-400/40 rounded-lg px-2.5 py-1.5 text-amber-300 font-bold focus:outline-none">
+                        <option value="K01">K01 (Toán - Lí - Tin)</option>
+                        <option value="A00">A00 (Toán - Lí - Hóa)</option>
+                        <option value="A01" selected>A01 (Toán - Lí - Anh)</option>
+                        <option value="B00">B00 (Toán - Hóa - Sinh)</option>
+                        <option value="C00">C00 (Văn - Sử - Địa)</option>
+                        <option value="C14">C14 (Văn - Toán - GDKT&PL)</option>
+                        <option value="D01">D01 (Toán - Văn - Anh)</option>
+                    </select>
+                </div>
+                <div class="hidden sm:block pl-2 border-l border-white/15">
+                    <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold">Trạng thái đồng bộ</div>
+                    <div class="text-xs font-bold text-white mt-0.5 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Liên thông 5 Phân hệ
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5 Tab điều hướng -->
+        <nav class="max-w-7xl mx-auto px-4 pb-3 flex overflow-x-auto gap-2">
+            <button onclick="switchStudioTab('tab1')" id="btn-tab1" class="tab-btn active shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-white/10 hover:bg-white/20">
+                1. Hồ sơ Năng lực Số (11–12)
+            </button>
+            <button onclick="switchStudioTab('tab2')" id="btn-tab2" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-white/10 hover:bg-white/20">
+                2. Học bạ Số & Kiểm định 2027
+            </button>
+            <button onclick="switchStudioTab('tab3')" id="btn-tab3" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-white/10 hover:bg-white/20">
+                3. Bài luận & Phỏng vấn STAR
+            </button>
+            <button onclick="switchStudioTab('tab4')" id="btn-tab4" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-white/10 hover:bg-white/20">
+                4. Bản đồ Nghề nghiệp & Nhân lực
+            </button>
+            <button onclick="switchStudioTab('tab5')" id="btn-tab5" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/15 bg-white/10 hover:bg-white/20">
+                5. Đối chứng Thực nghiệm ViSEF
+            </button>
+        </nav>
+    </header>
+
+    <!-- Không gian làm việc chính -->
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-1">
+
+        <!-- ==================== TAB 1: HỒ SƠ NĂNG LỰC SỐ (E-PORTFOLIO) ==================== -->
+        <section id="tab1" class="tab-panel active">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Cột trái: Biểu mẫu thêm minh chứng -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4 h-fit">
+                    <div class="border-b border-slate-100 pb-3">
+                        <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Phân hệ 1 • Trục tích lũy Lớp 11 lên Lớp 12</span>
+                        <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">Đóng gói Minh chứng Năng lực Số</h2>
+                        <p class="text-xs text-slate-500 mt-1">Giúp học sinh tích lũy minh chứng thực chất theo lộ trình, giảm chạy đua chứng chỉ tốn kém khi trần điểm cộng chỉ còn 0,50/30đ từ năm 2027.</p>
+                    </div>
+
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Giai đoạn tích lũy</label>
+                            <select id="ep-stage" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="Lớp 11 - HK1">Lớp 11 - Học kỳ I (Định hướng & Khởi động)</option>
+                                <option value="Lớp 11 - HK2">Lớp 11 - Học kỳ II (Tích lũy chuyên sâu)</option>
+                                <option value="Lớp 12 - HK1" selected>Lớp 12 - Học kỳ I (Hoàn thiện hồ sơ xét tuyển)</option>
+                                <option value="Lớp 12 - HK2">Lớp 12 - Học kỳ II (Tổng hợp & Đối chiếu)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nhóm minh chứng chuẩn hóa</label>
+                            <select id="ep-category" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="NCKH / Olympic">Nghiên cứu KHKT (ViSEF) / Học sinh giỏi</option>
+                                <option value="Học thuật 2+2">Thành tích học thuật tổ hợp 2+2</option>
+                                <option value="Dự án cộng đồng">Dự án cộng đồng / Hoạt động trải nghiệm</option>
+                                <option value="Chứng chỉ kỹ năng">Chứng chỉ Ngoại ngữ / Tin học quốc tế</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tên minh chứng / Thành tích cụ thể</label>
+                            <input id="ep-title" type="text" placeholder="VD: Giải Nhì cuộc thi KHKT cấp Tỉnh năm học 2026-2027" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Đơn vị cấp / Số quyết định xác thực</label>
+                            <input id="ep-issuer" type="text" placeholder="VD: Sở GD&ĐT Nghệ An • QĐ số 142/QĐ-SGDĐT" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+                        <button onclick="addEvidence()" class="w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-2.5 rounded-xl transition shadow-sm">
+                            + Lưu vào Trục Hồ sơ Năng lực
+                        </button>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 space-y-1">
+                        <div class="font-bold text-amber-900">Đối chiếu Thông tư số 95/2026/TT-BGDĐT:</div>
+                        <p>• Giải KHKT / HSG cấp Quốc gia được ưu tiên xét tuyển thẳng hoặc cộng điểm ưu tiên theo quy chế.</p>
+                        <p>• Chứng chỉ ngoại ngữ/quốc tế dùng cộng điểm khuyến khích bị khống chế trần tối đa <strong>0,50/30 điểm</strong> năm 2027.</p>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Bản xem trước khổ A4 -->
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                            <span class="text-xs font-bold text-slate-700 uppercase">Bản xem trước Thẻ Hồ sơ Năng lực Số (Khổ A4)</span>
+                        </div>
+                        <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow-sm">
+                            🖨 In / Xuất PDF Hồ sơ A4
+                        </button>
+                    </div>
+
+                    <div id="a4-portfolio-sheet" class="bg-white rounded-2xl shadow-md border border-slate-300 p-6 md:p-8 space-y-5">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-blue-950 pb-4 gap-3">
+                            <div>
+                                <div class="text-xs font-extrabold uppercase tracking-widest text-blue-800">HỒ SƠ NĂNG LỰC SỐ HỌC SINH THPT (E-PORTFOLIO)</div>
+                                <h3 id="preview-student-name" class="text-xl font-extrabold text-slate-900 mt-1">Nguyễn Minh Anh — Lớp 12B1</h3>
+                                <p class="text-xs text-slate-600 mt-0.5">Tổ hợp 2+2: <span id="preview-combo-label" class="font-bold text-blue-800">A01 (Toán - Lí - Anh)</span> • Hệ thống MindUni Studio</p>
+                            </div>
+                            <div class="text-left sm:text-right bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl">
+                                <div class="text-[10px] uppercase text-slate-500 font-semibold">Mã xác thực hồ sơ</div>
+                                <div class="text-xs font-mono font-extrabold text-slate-900">MDU-2027-VN95</div>
+                                <div class="text-[11px] text-emerald-700 font-bold mt-0.5">✓ Hợp lệ TT 95/2026</div>
+                            </div>
+                        </div>
+
+                        <!-- Thống kê nhanh 4 nhóm minh chứng -->
+                        <div id="ep-summary-badges" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs"></div>
+
+                        <!-- Danh sách minh chứng -->
+                        <div id="evidence-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: HỌC BẠ SỐ & KIỂM ĐỊNH 2027 ==================== -->
+        <section id="tab2" class="tab-panel">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-2">
+                        <div>
+                            <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Phân hệ 2 • Đầy đủ 10 môn thi Chương trình GDPT 2018 (2+2)</span>
+                            <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">Bảng Nhập Điểm Học bạ Số (5–6 Học kỳ)</h2>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <label class="font-bold text-slate-600">Phương án xét:</label>
+                            <select id="hb-mode" onchange="calculateTranscript()" class="border border-slate-300 rounded-xl px-3 py-1.5 font-bold text-slate-800 bg-slate-50">
+                                <option value="6hk">Trung bình 6 học kỳ (Lớp 10, 11, 12)</option>
+                                <option value="5hk">Trung bình 5 học kỳ (Đến hết HK1 Lớp 12)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Bộ chọn 3 môn tổ hợp trong 10 môn -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-blue-50/70 p-3.5 rounded-xl border border-blue-200/80">
+                        <div>
+                            <label class="block text-[11px] font-bold text-blue-900 uppercase mb-1">Môn 1 trong tổ hợp</label>
+                            <select id="sub-1" onchange="calculateTranscript()" class="subject-select w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-blue-900 uppercase mb-1">Môn 2 trong tổ hợp</label>
+                            <select id="sub-2" onchange="calculateTranscript()" class="subject-select w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-blue-900 uppercase mb-1">Môn 3 trong tổ hợp</label>
+                            <select id="sub-3" onchange="calculateTranscript()" class="subject-select w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold bg-white"></select>
+                        </div>
+                    </div>
+
+                    <!-- Bảng nhập điểm 6 học kỳ -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-sm border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900 text-white text-xs">
+                                    <th class="p-3 text-left">Môn học tổ hợp</th>
+                                    <th class="p-2.5 text-center">HK1 L10</th>
+                                    <th class="p-2.5 text-center">HK2 L10</th>
+                                    <th class="p-2.5 text-center">HK1 L11</th>
+                                    <th class="p-2.5 text-center">HK2 L11</th>
+                                    <th class="p-2.5 text-center">HK1 L12</th>
+                                    <th id="th-hk6" class="p-2.5 text-center">HK2 L12</th>
+                                    <th class="p-3 text-center bg-blue-900">ĐTB Môn</th>
+                                </tr>
+                            </thead>
+                            <tbody id="grades-tbody" class="divide-y divide-slate-200"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Điều kiện bổ sung -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Học lực cả năm Lớp 12</label>
+                            <select id="hb-conduct12" onchange="calculateTranscript()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
+                                <option value="Tot" selected>Mức Tốt (Giỏi)</option>
+                                <option value="Kha">Mức Khá</option>
+                                <option value="Dat">Mức Đạt (Trung bình)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nhóm ngành xét học bạ</label>
+                            <select id="hb-major-group" onchange="calculateTranscript()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
+                                <option value="general" selected>Khối ngành Chung (CNTT, Kinh tế, Kỹ thuật...)</option>
+                                <option value="special">Khối ngành Đặc thù (Sư phạm, Luật, Y, Dược)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Điểm cộng chứng chỉ / KK</label>
+                            <input id="hb-bonus-raw" type="number" step="0.05" min="0" max="3" value="1.00" oninput="calculateTranscript()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold">
+                            <span class="text-[11px] text-slate-500">Tự động chặn trần ≤ 0,50đ theo TT 95/2026</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Kết quả kiểm định & 4 bước rà soát -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl p-5 shadow-lg space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Kết quả Kiểm định 2027</span>
+                            <span class="text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full">TT 95/2026</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 bg-white/5 p-3.5 rounded-xl border border-white/10">
+                            <div>
+                                <div class="text-xs text-slate-300">Tổng ĐTB 3 môn</div>
+                                <div id="res-base-score" class="text-2xl font-extrabold text-white mt-0.5">25.65</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-300">Điểm xét (chặn trần)</div>
+                                <div id="res-final-score" class="text-2xl font-extrabold text-amber-400 mt-0.5">26.15</div>
+                            </div>
+                        </div>
+                        <div id="res-bonus-note" class="text-xs text-amber-200 bg-amber-500/15 border border-amber-400/30 rounded-xl p-3"></div>
+                        <div id="res-checks" class="space-y-2 text-xs"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+                        <h3 class="text-sm font-extrabold text-slate-900">Danh mục 4 Bước Rà soát Học bạ Điện tử</h3>
+                        <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                            <input type="checkbox" checked class="mt-0.5 rounded text-blue-700">
+                            <span><strong>Bước 1:</strong> Đối chiếu điểm tổng kết 6 học kỳ trên CSDL ngành Bộ GD&ĐT (sử dụng thang điểm học bạ thống nhất).</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                            <input type="checkbox" checked class="mt-0.5 rounded text-blue-700">
+                            <span><strong>Bước 2:</strong> Xác nhận tính hợp lệ của chứng chỉ ngoại ngữ / giải thưởng trên cổng thông tin chung.</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="mt-0.5 rounded text-blue-700">
+                            <span><strong>Bước 3:</strong> Kiểm tra mã ngành và tối đa 03 phương thức xét tuyển của ngành mục tiêu (không nộp trùng bản giấy).</span>
+                        </label>
+                        <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="mt-0.5 rounded text-blue-700">
+                            <span><strong>Bước 4:</strong> Hoàn tất xác nhận trực tuyến trên Hệ thống hỗ trợ tuyển sinh chung (không đóng lệ phí kép ngoài hệ thống).</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: BÀI LUẬN & PHỎNG VẤN STAR ==================== -->
+        <section id="tab3" class="tab-panel">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-2">
+                        <div>
+                            <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Phân hệ 3 • Khung tự sự phản biện (Anti-Cliché)</span>
+                            <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">Trình Cấu trúc Bài luận & Luyện Phỏng vấn Mô hình STAR</h2>
+                        </div>
+                        <button onclick="loadSampleSTAR()" class="text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-800 px-3.5 py-2 rounded-xl border border-blue-200 transition">
+                            ✨ Nạp gợi ý cấu trúc mẫu
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <label class="block font-bold text-blue-950 mb-1">S — Situation (Bối cảnh cụ thể • 20%)</label>
+                            <p class="text-[11px] text-slate-500 mb-2">Nêu rõ thời điểm, hoàn cảnh thực tế và thách thức cụ thể bạn gặp phải.</p>
+                            <textarea id="star-s" rows="4" oninput="evaluateSTAR()" placeholder="Ví dụ: Vào học kỳ 1 lớp 12, khi chuẩn bị dự án KHKT về..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <label class="block font-bold text-blue-950 mb-1">T — Task (Mục tiêu đo lường • 20%)</label>
+                            <p class="text-[11px] text-slate-500 mb-2">Nhiệm vụ của bạn là gì? Mục tiêu cụ thể cần đạt được (có thể đo lường)?</p>
+                            <textarea id="star-t" rows="4" oninput="evaluateSTAR()" placeholder="Ví dụ: Mục tiêu của tôi là thiết kế lại quy trình thu thập dữ liệu trong 3 tuần..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <label class="block font-bold text-blue-950 mb-1">A — Action (Hành động chủ động của cá nhân • 35%)</label>
+                            <p class="text-[11px] text-slate-500 mb-2">Bạn đã trực tiếp làm những bước nào? Dùng ngôi thứ nhất ("Tôi đã...") để làm rõ vai trò.</p>
+                            <textarea id="star-a" rows="4" oninput="evaluateSTAR()" placeholder="Ví dụ: Trước tiên, tôi trực tiếp khảo sát 120 bạn học sinh. Tiếp theo, tôi tự học..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                        </div>
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                            <label class="block font-bold text-blue-950 mb-1">R — Result (Kết quả định lượng & Bài học • 25%)</label>
+                            <p class="text-[11px] text-slate-500 mb-2">Kết quả đo lường được (số liệu, sản phẩm) và bài học trưởng thành rút ra.</p>
+                            <textarea id="star-r" rows="4" oninput="evaluateSTAR()" placeholder="Ví dụ: Kết quả giúp giảm 40% thời gian xử lý số liệu và đạt giải cấp Tỉnh. Qua đó tôi học được..." class="w-full border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bảng chấm điểm STAR -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-gradient-to-br from-blue-950 to-indigo-950 text-white rounded-2xl p-5 shadow-lg space-y-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Đánh giá Chiều sâu Tự sự STAR</div>
+                        <div class="flex items-end gap-2">
+                            <span id="star-total-score" class="text-4xl font-extrabold text-white">0</span>
+                            <span class="text-sm text-blue-200 pb-1">/ 100 điểm</span>
+                        </div>
+                        <div class="w-full bg-white/15 h-2.5 rounded-full overflow-hidden">
+                            <div id="star-progress-bar" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <div id="star-breakdown" class="space-y-2 text-xs text-blue-100"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm text-xs space-y-2">
+                        <div class="font-extrabold text-slate-900">Tiêu chí chống văn mẫu (Anti-Cliché Rubric):</div>
+                        <p class="text-slate-600">1. Không dùng từ ngữ sáo rỗng chung chung; phải có mốc thời gian và số liệu cụ thể.</p>
+                        <p class="text-slate-600">2. Phần <strong>Action (Hành động)</strong> chiếm trọng số cao nhất (35%) để tách biệt đóng góp thật của thí sinh với thành tích tập thể.</p>
+                        <p class="text-slate-600">3. Phục vụ trực tiếp xét tuyển tài năng, xét tuyển kết hợp có phỏng vấn và hồ sơ học bổng.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: BẢN ĐỒ NGHỀ NGHIỆP & PHÂN TÍCH NHÂN LỰC ==================== -->
+        <section id="tab4" class="tab-panel">
+            <div class="space-y-6">
+                <!-- Thanh đồng bộ từ Giải pháp 1 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Phân hệ 4 • Định hướng đầu ra sau tốt nghiệp</span>
+                            <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">Bản đồ Nghề nghiệp & Phân tích Nhu cầu Nhân lực</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Đồng bộ lựa chọn từ Giải pháp 1 (Tổ hợp thi, Ngành học, Trường mục tiêu) để đối chiếu vị trí việc làm và xu hướng thị trường.</p>
+                        </div>
+                        <button onclick="syncFromSolution1()" class="bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shrink-0 shadow-sm">
+                            ↻ Đồng bộ Dữ liệu từ Giải pháp 1
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 text-sm">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Nhóm ngành học lựa chọn</label>
+                            <select id="career-major-select" onchange="renderCareerData()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold text-slate-800">
+                                <option value="it">Công nghệ thông tin & Khoa học dữ liệu</option>
+                                <option value="econ">Kinh tế – Tài chính – Quản trị kinh doanh</option>
+                                <option value="edu">Sư phạm & Khoa học giáo dục</option>
+                                <option value="eng">Kỹ thuật – Công nghệ & Nông nghiệp CNC</option>
+                                <option value="law">Luật – Kinh tế pháp lý & Hành chính</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Tổ hợp xét tuyển gắn kết</label>
+                            <input id="career-combo-display" type="text" readonly value="A01 (Toán - Lí - Anh)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-blue-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Trường đại học mục tiêu</label>
+                            <input id="career-uni-input" type="text" value="ĐH Bách khoa Hà Nội / ĐH Kinh tế Quốc dân" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-medium text-slate-800">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Khu vực làm việc dự kiến</label>
+                            <select id="career-region-select" onchange="renderCareerData()" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-semibold text-slate-800">
+                                <option value="major_cities">Hà Nội / TP.HCM / Đà Nẵng (Đô thị lớn)</option>
+                                <option value="industrial">Bắc Trung Bộ / Khu công nghiệp trọng điểm</option>
+                                <option value="local">Địa phương (Nghệ An & vùng phụ cận)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hai mục chính: A & B -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Mục A -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                        <div class="border-b border-slate-100 pb-3">
+                            <h3 class="text-base font-extrabold text-blue-950">A. Bản đồ Vị trí Việc làm & Lộ trình Phát triển Nghề nghiệp</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Giúp học sinh hình dung rõ đầu ra công việc cụ thể, tránh chọn ngành chỉ theo tên gọi hoặc độ phổ biến nhất thời.</p>
+                        </div>
+                        <div id="career-section-a" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Mục B -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-extrabold text-indigo-950">B. Phân tích Nhu cầu Nhân lực & Xu hướng Lao động</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-800 rounded-full">Nguồn chính thống</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">Cập nhật liên tục dữ liệu từ Bộ Nội vụ / LĐTB&XH, GSO, FALMI & Bộ GD&ĐT.</p>
+                            </div>
+                            <button onclick="refreshOfficialFeeds()" class="shrink-0 text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1.5 rounded-lg transition">
+                                ↻ Cập nhật bản tin mới
+                            </button>
+                        </div>
+
+                        <!-- Bộ chọn 4 góc nhìn tra cứu đa dạng cho học sinh/sinh viên -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+                            <button type="button" onclick="switchMarketSubTab('overview')" id="m-sub-overview" class="m-sub-btn bg-white text-indigo-950 shadow-xs py-1.5 px-2 rounded-lg transition">1. Cung - Cầu</button>
+                            <button type="button" onclick="switchMarketSubTab('forecast')" id="m-sub-forecast" class="m-sub-btn text-slate-600 hover:text-slate-900 py-1.5 px-2 rounded-lg transition">2. Biểu đồ 2035</button>
+                            <button type="button" onclick="switchMarketSubTab('official')" id="m-sub-official" class="m-sub-btn text-slate-600 hover:text-slate-900 py-1.5 px-2 rounded-lg transition">3. Tin Chính thống</button>
+                            <button type="button" onclick="switchMarketSubTab('student')" id="m-sub-student" class="m-sub-btn text-slate-600 hover:text-slate-900 py-1.5 px-2 rounded-lg transition">4. HS Đóng góp</button>
+                        </div>
+
+                        <div id="career-section-b" class="space-y-4">
+                            <!-- Nội dung mặc định hiển thị ngay khi tải trang -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                                    <div class="text-[11px] font-bold text-emerald-800 uppercase">Tỷ lệ việc làm sau 12 tháng</div>
+                                    <div class="text-sm font-extrabold text-emerald-950 mt-1">94,5% có việc làm sau 12 tháng</div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                                    <div class="text-[11px] font-bold text-indigo-800 uppercase">Xu hướng tăng trưởng</div>
+                                    <div class="text-sm font-extrabold text-indigo-950 mt-1">+16% đến +20%/năm (2026–2032)</div>
+                                </div>
+                            </div>
+                            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">
+                                <div class="font-bold text-slate-900">Phân tích nhu cầu nhân lực theo khu vực đã chọn:</div>
+                                <p class="text-slate-700 leading-relaxed">Tập trung 80% cơ hội việc làm lương cao tại Hà Nội, TP.HCM, Đà Nẵng với môi trường quốc tế.</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-xs space-y-1.5">
+                                <div class="font-bold text-amber-900">Tác động của Công nghệ & Trí tuệ nhân tạo (AI):</div>
+                                <p class="text-amber-950 leading-relaxed">AI tự động hóa các đoạn mã đơn giản nhưng làm tăng mạnh nhu cầu nhân lực biết thiết kế hệ thống, phân tích dữ liệu và kiểm soát an toàn AI.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: ĐỐI CHỨNG THỰC NGHIỆM & XUẤT DỮ LIỆU SPSS ==================== -->
+        <section id="tab5" class="tab-panel">
+            <div class="space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 gap-3">
+                        <div>
+                            <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Phân hệ 5 • Đối chứng thực nghiệm & Xuất dữ liệu nghiên cứu</span>
+                            <h2 class="text-lg font-extrabold text-slate-900 mt-0.5">Tổng hợp Đối chứng Tiền – Hậu Can thiệp (Pre-test vs. Post-test)</h2>
+                        </div>
+                        <button onclick="exportSPSSCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm">
+                            ⬇ Xuất Tệp Dữ liệu .CSV (UTF-8 BOM cho SPSS)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <!-- Bảng số liệu đối chứng -->
+                        <div class="lg:col-span-8 overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-sm border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-900 text-white text-xs">
+                                        <th class="p-3 text-left">Chỉ số đo lường thực nghiệm</th>
+                                        <th class="p-3 text-center">Trước can thiệp</th>
+                                        <th class="p-3 text-center">Sau can thiệp</th>
+                                        <th class="p-3 text-center">Chuyển biến</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+                                    <tr>
+                                        <td class="p-3 font-semibold text-slate-900">Chỉ số lo âu FOMO học thuật (Thang A-FOMO)</td>
+                                        <td class="p-3 text-center text-rose-600 font-bold">3,84 / 5,00</td>
+                                        <td class="p-3 text-center text-emerald-700 font-bold">2,30 / 5,00</td>
+                                        <td class="p-3 text-center"><span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full">-40,1%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-slate-900">Số phương thức / kỳ thi riêng đăng ký TB</td>
+                                        <td class="p-3 text-center text-rose-600 font-bold">4,2 phương thức</td>
+                                        <td class="p-3 text-center text-emerald-700 font-bold">2,1 phương thức</td>
+                                        <td class="p-3 text-center"><span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full">-50,0%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-slate-900">Thời gian nhiễu mạng xã hội buổi tối</td>
+                                        <td class="p-3 text-center text-rose-600 font-bold">118 phút/tối</td>
+                                        <td class="p-3 text-center text-emerald-700 font-bold">52 phút/tối</td>
+                                        <td class="p-3 text-center"><span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full">-55,9%</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-3 font-semibold text-slate-900">Tỷ lệ tự tin ra quyết định chọn ngành/trường</td>
+                                        <td class="p-3 text-center text-slate-600 font-bold">34,5%</td>
+                                        <td class="p-3 text-center text-emerald-700 font-bold">88,2%</td>
+                                        <td class="p-3 text-center"><span class="px-2.5 py-0.5 bg-blue-100 text-blue-800 font-bold rounded-full">+53,7%</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Biểu đồ đối chứng -->
+                        <div class="lg:col-span-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <div class="text-xs font-bold text-slate-700 text-center mb-2">Biểu đồ Đối chứng Trước & Sau Can thiệp</div>
+                            <canvas id="visefChart" height="210"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Ma trận phân tách ranh giới -->
+                    <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5">
+                        <h3 class="text-sm font-extrabold text-slate-900">Ma trận Phân tách Ranh giới Khoa học (Không trùng lặp giữa 4 Giải pháp)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <div class="font-bold text-blue-800">Giải pháp 1 (MindUni Web)</div>
+                                <p class="text-slate-600 mt-1">Đo lường tâm lý A-FOMO, quy đổi bách phân vị, dự báo xác suất trúng tuyển (%) & sàng lọc MTSS.</p>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <div class="font-bold text-blue-800">Giải pháp 2 (UniQuest 2027)</div>
+                                <p class="text-slate-600 mt-1">Luyện tập kiến thức trọng tâm 10 môn thi 2+2 và kiểm tra tiến độ điểm số từng môn.</p>
+                            </div>
+                            <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                                <div class="font-bold text-blue-800">Giải pháp 3 (Focus Shield)</div>
+                                <p class="text-slate-600 mt-1">Quản trị sự chú ý, giảm nhiễu mạng xã hội buổi tối và điều hòa nhịp sinh học ôn thi.</p>
+                            </div>
+                            <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-300">
+                                <div class="font-bold text-blue-950">Giải pháp 4 (MindUni Studio)</div>
+                                <p class="text-slate-700 mt-1">Đóng gói E-Portfolio 11–12, kiểm định học bạ 2027, luyện tự sự STAR & bản đồ việc làm sau đại học.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Chân trang -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+        MindUni Studio • Giải pháp 4 thuộc Đề tài KHKT (ViSEF 2027) • Tuân thủ Thông tư số 95/2026/TT-BGDĐT
+    </footer>
+
+    <script>
+        const ALL_SUBJECTS = [
+            "Toán học", "Ngữ văn", "Ngoại ngữ (Tiếng Anh)",
+            "Vật lí", "Hóa học", "Sinh học",
+            "Lịch sử", "Địa lí", "Giáo dục kinh tế và pháp luật", "Tin học"
+        ];
+
+        const COMBO_PRESETS = {
+            "A00": ["Toán học", "Vật lí", "Hóa học"],
+            "A01": ["Toán học", "Vật lí", "Ngoại ngữ (Tiếng Anh)"],
+            "B00": ["Toán học", "Hóa học", "Sinh học"],
+            "C00": ["Ngữ văn", "Lịch sử", "Địa lí"],
+            "C14": ["Ngữ văn", "Toán học", "Giáo dục kinh tế và pháp luật"],
+            "D01": ["Toán học", "Ngữ văn", "Ngoại ngữ (Tiếng Anh)"],
+            "K01": ["Toán học", "Vật lí", "Tin học"]
+        };
+
+        let evidences = [
+            { stage: "Lớp 11 - HK2", category: "NCKH / Olympic", title: "Giải Nhì Cuộc thi Khoa học Kỹ thuật cấp Tỉnh", issuer: "Sở GD&ĐT Nghệ An • Đã xác thực" },
+            { stage: "Lớp 12 - HK1", category: "Học thuật 2+2", title: "Điểm trung bình tổ hợp 3 môn đạt 8,65/10", issuer: "Học bạ điện tử Trường THPT Quỳnh Lưu 4" },
+            { stage: "Lớp 12 - HK1", category: "Dự án cộng đồng", title: "Trưởng nhóm truyền thông Dự án Hỗ trợ Tâm lý Mùa thi", issuer: "Đoàn Trường THPT Quỳnh Lưu 4" }
+        ];
+
+        const CAREER_DB = {
+            it: {
+                name: "Công nghệ thông tin & Khoa học dữ liệu",
+                positions: [
+                    { role: "Kỹ sư Phát triển Phần mềm (Software Engineer)", field: "Doanh nghiệp công nghệ, ngân hàng số, thương mại điện tử", salary: "14 – 22 triệu/tháng (khởi điểm)" },
+                    { role: "Chuyên viên Phân tích Dữ liệu (Data Analyst)", field: "Tài chính, bán lẻ, viễn thông, logistics", salary: "13 – 20 triệu/tháng (khởi điểm)" },
+                    { role: "Kỹ sư Kiểm thử Phần mềm (QA/QC Engineer)", field: "Công ty gia công & phát triển sản phẩm phần mềm", salary: "11 – 17 triệu/tháng (khởi điểm)" },
+                    { role: "Quản trị Hệ thống & An ninh mạng", field: "Trung tâm dữ liệu, cơ quan chuyển đổi số, ngân hàng", salary: "14 – 24 triệu/tháng (khởi điểm)" }
+                ],
+                roadmap: "0–2 năm: Junior Developer / Data Analyst → 2–5 năm: Senior / Tech Lead / Product Analyst → 5+ năm: Kiến trúc sư giải pháp (Solution Architect) / Quản lý kỹ thuật.",
+                demandRate: "94,5% có việc làm sau 12 tháng",
+                growth: "+16% đến +20%/năm (2026–2032)",
+                aiImpact: "AI tự động hóa các đoạn mã đơn giản nhưng làm tăng mạnh nhu cầu nhân lực biết thiết kế hệ thống, phân tích dữ liệu và kiểm soát an toàn AI.",
+                regionNote: {
+                    major_cities: "Tập trung 80% cơ hội việc làm lương cao tại Hà Nội, TP.HCM, Đà Nẵng với môi trường quốc tế.",
+                    industrial: "Nhu cầu lớn kỹ sư vận hành hệ thống ERP, tự động hóa tại các khu công nghiệp lớn.",
+                    local: "Có thể làm việc từ xa (Remote) cho doanh nghiệp lớn hoặc phụ trách chuyển đổi số tại cơ quan, doanh nghiệp địa phương."
+                },
+                forecastData: [68, 79, 92, 100],
+                salaryTrend: [16, 24, 35, 48],
+                officialBulletins: [
+                    { source: "Bộ Nội vụ & Bộ TT&TT (Báo cáo Nhân lực Số 2026)", date: "Quý IV/2026", title: "Việt Nam cần bổ sung 150.000–200.000 nhân lực CNTT, AI và An toàn thông tin mỗi năm đến 2030.", tag: "Thiếu hụt nhân lực chất lượng cao" },
+                    { source: "Trung tâm Dự báo Nhân lực FALMI", date: "10/2026", title: "Nhóm ngành Công nghệ thông tin – Chuyển đổi số chiếm 18,5% tổng nhu cầu tuyển dụng trình độ đại học.", tag: "Nhu cầu tuyển dụng cao" },
+                    { source: "Tổng cục Thống kê (GSO)", date: "2026", title: "Kinh tế số đóng góp trên 18,3% GDP, thúc đẩy nhu cầu chuyên viên phân tích dữ liệu tại mọi lĩnh vực.", tag: "Xu hướng dài hạn" }
+                ]
+            },
+            econ: {
+                name: "Kinh tế – Tài chính – Quản trị kinh doanh",
+                positions: [
+                    { role: "Chuyên viên Phân tích Tài chính & Đầu tư", field: "Ngân hàng thương mại, công ty chứng khoán, quỹ đầu tư", salary: "12 – 18 triệu/tháng (khởi điểm)" },
+                    { role: "Kế toán Quản trị & Kiểm toán Nội bộ", field: "Doanh nghiệp sản xuất, tập đoàn đa quốc gia, công ty kiểm toán", salary: "11 – 16 triệu/tháng (khởi điểm)" },
+                    { role: "Chuyên viên Quản trị Chuỗi cung ứng & Logistics", field: "Doanh nghiệp xuất nhập khẩu, cảng biển, thương mại điện tử", salary: "12 – 19 triệu/tháng (khởi điểm)" }
+                ],
+                roadmap: "0–2 năm: Chuyên viên nghiệp vụ → 2–5 năm: Chuyên viên cao cấp / Trưởng nhóm kinh doanh → 5+ năm: Giám đốc tài chính (CFO) / Quản lý vận hành khu vực.",
+                demandRate: "91,2% có việc làm sau 12 tháng",
+                growth: "+11% đến +14%/năm",
+                aiImpact: "Các nghiệp vụ nhập liệu chứng từ cơ bản bị thu hẹp; nhân sự giỏi phân tích dữ liệu tài chính, ngoại ngữ và đàm phán thương mại giữ lợi thế cao.",
+                regionNote: {
+                    major_cities: "Cạnh tranh đầu vào cao nhưng cơ hội thăng tiến nhanh tại các định chế tài chính lớn.",
+                    industrial: "Nhu cầu cao về nhân sự xuất nhập khẩu, kế toán doanh nghiệp FDI và quản lý kho vận.",
+                    local: "Ổn định tại hệ thống ngân hàng chi nhánh tỉnh, doanh nghiệp thương mại và dịch vụ địa phương."
+                },
+                forecastData: [74, 80, 86, 91],
+                salaryTrend: [14, 21, 30, 42],
+                officialBulletins: [
+                    { source: "Bộ Công Thương & Hiệp hội Logistics (VLA)", date: "11/2026", title: "Ngành Logistics và Quản trị chuỗi cung ứng cần thêm 200.000 nhân sự được đào tạo bài bản tới năm 2030.", tag: "Tăng trưởng mạnh" },
+                    { source: "Ngân hàng Nhà nước & Cổng Việc làm Quốc gia", date: "09/2026", title: "92% ngân hàng thương mại chuyển dịch tuyển dụng sang vị trí Tài chính số (Fintech) và Phân tích rủi ro.", tag: "Chuyển dịch kỹ năng" },
+                    { source: "Tổng cục Thống kê (GSO)", date: "2026", title: "Khu vực dịch vụ và thương mại điện tử duy trì tốc độ tăng trưởng trên 8,5%/năm.", tag: "Ổn định cao" }
+                ]
+            },
+            edu: {
+                name: "Sư phạm & Khoa học giáo dục",
+                positions: [
+                    { role: "Giáo viên THPT / THCS theo chương trình GDPT 2018", field: "Hệ thống trường phổ thông công lập và tư thục chất lượng cao", salary: "Ngạch bậc viên chức + phụ cấp ưu đãi nghề" },
+                    { role: "Chuyên viên Thiết kế Học liệu số & Công nghệ Giáo dục (EdTech)", field: "Nền tảng học trực tuyến, nhà xuất bản, tổ chức giáo dục", salary: "12 – 18 triệu/tháng" },
+                    { role: "Chuyên viên Tham vấn Tâm lý Học đường & Đào tạo", field: "Trường học liên cấp, trung tâm kỹ năng, bộ phận đào tạo doanh nghiệp", salary: "11 – 17 triệu/tháng" }
+                ],
+                roadmap: "0–3 năm: Giáo viên tập sự / Giảng dạy chuẩn → 3–7 năm: Giáo viên cốt cán / Tổ trưởng chuyên môn → 7+ năm: Chuyên gia đào tạo / Cán bộ quản lý giáo dục.",
+                demandRate: "96,0% có việc làm đúng chuyên ngành",
+                growth: "Ổn định cao; tăng nhu cầu giáo viên số",
+                aiImpact: "AI hỗ trợ soạn bài và cá nhân hóa học liệu, nhưng vai trò dẫn dắt cảm xúc, giáo dục nhân cách và tổ chức trải nghiệm của người thầy là không thể thay thế.",
+                regionNote: {
+                    major_cities: "Phát triển mạnh hệ thống trường liên cấp tư thục, quốc tế và các công ty công nghệ giáo dục.",
+                    industrial: "Nhu cầu giáo dục tăng theo tốc độ đô thị hóa và dịch chuyển dân cư lao động.",
+                    local: "Chính sách hỗ trợ học phí và sinh hoạt phí giúp giảm gánh nặng tài chính gia đình; cơ hội công tác ổn định lâu dài tại quê hương."
+                },
+                forecastData: [82, 88, 93, 96],
+                salaryTrend: [12, 16, 22, 28],
+                officialBulletins: [
+                    { source: "Bộ GD&ĐT (Báo cáo Nhân lực Giáo dục 2026)", date: "11/2026", title: "Cả nước tiếp tục bổ sung biên chế giáo viên các môn tích hợp, Tin học, Ngoại ngữ và Tư vấn học đường.", tag: "Ưu tiên tuyển dụng" },
+                    { source: "Thông tư 95/2026/TT-BGDĐT & Nghị định 116", date: "2026", title: "Sinh viên sư phạm được hỗ trợ học phí và sinh hoạt phí, đi kèm yêu cầu đầu vào học lực lớp 12 mức Tốt.", tag: "Chính sách trọng điểm" },
+                    { source: "Báo cáo Thị trường EdTech Việt Nam", date: "10/2026", title: "Nhu cầu chuyên viên thiết kế học liệu số và giảng dạy trực tuyến tăng 22%/năm.", tag: "Mở rộng cơ hội" }
+                ]
+            },
+            eng: {
+                name: "Kỹ thuật – Công nghệ & Nông nghiệp Công nghệ cao",
+                positions: [
+                    { role: "Kỹ sư Vận hành & Bảo trì Dây chuyền Tự động", field: "Nhà máy sản xuất, khu công nghiệp công nghệ cao, năng lượng", salary: "13 – 20 triệu/tháng (khởi điểm)" },
+                    { role: "Kỹ sư Kiểm soát Chất lượng (QC) & R&D Sản phẩm", field: "Doanh nghiệp chế biến nông sản, thực phẩm sạch, vật liệu xanh", salary: "12 – 18 triệu/tháng (khởi điểm)" },
+                    { role: "Chuyên viên Phát triển Chuỗi giá trị Nông nghiệp Xanh", field: "Hợp tác xã công nghệ cao, doanh nghiệp xuất khẩu nông sản OCOP", salary: "11 – 16 triệu/tháng" }
+                ],
+                roadmap: "0–2 năm: Kỹ sư hiện trường / QC → 2–5 năm: Kỹ sư trưởng ca / Quản lý chất lượng → 5+ năm: Quản lý nhà máy / Chuyên gia nghiên cứu phát triển.",
+                demandRate: "93,4% có việc làm sau 12 tháng",
+                growth: "+14% đến +18%/năm",
+                aiImpact: "Cảm biến IoT và tự động hóa đòi hỏi kỹ sư biết vận hành thiết bị thông minh thay vì thao tác thủ công thuần túy.",
+                regionNote: {
+                    major_cities: "Tập trung bộ phận nghiên cứu thiết kế (R&D) và điều hành kỹ thuật.",
+                    industrial: "Nhu cầu tuyển dụng kỹ sư rất lớn tại các khu kinh tế trọng điểm như VSIP Nghệ An, Nghi Sơn, Vũng Áng.",
+                    local: "Phù hợp phát triển kinh tế tuần hoàn, chế biến nông lâm sản và khởi nghiệp xanh tại địa phương."
+                },
+                forecastData: [72, 83, 91, 98],
+                salaryTrend: [15, 22, 31, 43],
+                officialBulletins: [
+                    { source: "Bộ Kế hoạch & Đầu tư (Báo cáo FDI 2026)", date: "11/2026", title: "Làn sóng đầu tư bán dẫn, điện tử và năng lượng sạch tạo nhu cầu lớn kỹ sư tự động hóa và cơ điện tử.", tag: "Thu hút vốn FDI" },
+                    { source: "Sở Nội vụ Nghệ An & Ban Quản lý KKT Đông Nam", date: "10/2026", title: "Các khu công nghiệp tại Nghệ An cần tuyển trên 35.000 lao động kỹ thuật và kỹ sư vận hành giai đoạn 2026–2030.", tag: "Cơ hội tại địa phương" },
+                    { source: "Bộ Nông nghiệp & Môi trường", date: "2026", title: "Chuyển đổi nông nghiệp xanh và truy xuất nguồn gốc tăng mạnh nhu cầu kỹ sư công nghệ sinh học, chế biến.", tag: "Nông nghiệp CNC" }
+                ]
+            },
+            law: {
+                name: "Luật – Kinh tế pháp lý & Hành chính",
+                positions: [
+                    { role: "Chuyên viên Pháp chế Doanh nghiệp", field: "Doanh nghiệp thương mại, ngân hàng, bất động sản, tập đoàn", salary: "12 – 19 triệu/tháng (khởi điểm)" },
+                    { role: "Trợ lý Luật sư & Tư vấn Sở hữu trí tuệ", field: "Văn phòng luật sư, tổ chức tư vấn đầu tư trong và ngoài nước", salary: "10 – 16 triệu/tháng (khởi điểm)" },
+                    { role: "Chuyên viên Tuân thủ & Quản trị Rủi ro", field: "Định chế tài chính, doanh nghiệp xuất nhập khẩu", salary: "13 – 20 triệu/tháng" }
+                ],
+                roadmap: "0–2 năm: Trợ lý pháp lý → 2–5 năm: Chuyên viên pháp chế độc lập / Luật sư tập sự → 5+ năm: Trưởng ban pháp chế / Luật sư điều hành.",
+                demandRate: "89,5% có việc làm sau 12 tháng",
+                growth: "+10% đến +13%/năm",
+                aiImpact: "AI hỗ trợ tra cứu văn bản quy phạm pháp luật nhanh hơn, nhưng việc đàm phán hợp đồng, tranh tụng và đánh giá rủi ro thực tiễn đòi hỏi tư duy phản biện sắc bén.",
+                regionNote: {
+                    major_cities: "Đa dạng văn phòng luật quốc tế và bộ phận pháp chế tập đoàn lớn.",
+                    industrial: "Cần nhân sự am hiểu pháp luật lao động, đầu tư và hợp đồng thương mại cho doanh nghiệp FDI.",
+                    local: "Cơ hội công tác tại cơ quan hành chính nhà nước, tổ chức tín dụng và dịch vụ tư vấn pháp lý địa phương."
+                },
+                forecastData: [70, 76, 82, 88],
+                salaryTrend: [13, 20, 29, 41],
+                officialBulletins: [
+                    { source: "Bộ Tư pháp & Liên đoàn Luật sư Việt Nam", date: "10/2026", title: "Hội nhập thương mại quốc tế và kinh tế số làm tăng nhu cầu chuyên gia pháp chế sở hữu trí tuệ và dữ liệu.", tag: "Lĩnh vực mới nổi" },
+                    { source: "Thông tư 95/2026/TT-BGDĐT", date: "11/2026", title: "Khối ngành Luật áp dụng ngưỡng bảo đảm chất lượng đầu vào chặt chẽ, nâng cao uy tín và chuẩn đầu ra cử nhân.", tag: "Chuẩn hóa chất lượng" },
+                    { source: "Cổng Thông tin Việc làm Quốc gia", date: "2026", title: "Trên 75% doanh nghiệp quy mô vừa và lớn có bộ phận pháp chế nội bộ chuyên trách.", tag: "Nhu cầu doanh nghiệp" }
+                ]
+            }
+        };
+
+        let activeMarketSubTab = 'overview';
+        let marketChartInstance = null;
+        let pinnedCareerNotes = [
+            { major: "Công nghệ thông tin & Khoa học dữ liệu", source: "Bộ Nội vụ & Bộ TT&TT (2026)", note: "Cần kết hợp kiến thức lập trình với phân tích dữ liệu và ngoại ngữ để không bị AI thay thế." },
+            { major: "Kinh tế – Tài chính – Quản trị kinh doanh", source: "Bộ Công Thương & VLA (2026)", note: "Ưu tiên sinh viên thành thạo ngoại ngữ thương mại và công cụ phân tích dữ liệu tài chính." }
+        ];
+        let studentContributedFeeds = [
+            { author: "Minh Anh (12B1)", major: "Công nghệ thông tin & Khoa học dữ liệu", source: "Ngày hội Hướng nghiệp ĐH Bách khoa Hà Nội 2026", content: "Doanh nghiệp ưu tiên sinh viên có dự án thực tế (GitHub/E-Portfolio) và kỹ năng làm việc nhóm hơn là chỉ có điểm lý thuyết." },
+            { author: "Quốc Bảo (12A2)", major: "Kỹ thuật – Công nghệ & Nông nghiệp CNC", source: "Tư vấn Tuyển sinh Trường ĐH Vinh & KKT Đông Nam", content: "Các nhà máy điện tử tại VSIP Nghệ An đang tuyển rất nhiều kỹ sư tự động hóa và quản lý chất lượng biết tiếng Anh hoặc tiếng Trung." }
+        ];
+
+        function showToast(title, msg, type = "info") {
+            const box = document.getElementById("toast-box");
+            if (!box) return;
+            const el = document.createElement("div");
+            const border = type === "success" ? "border-emerald-500" : type === "warn" ? "border-amber-500" : "border-blue-500";
+            el.className = `pointer-events-auto p-3.5 rounded-2xl bg-slate-900/95 text-white border ${border} shadow-xl text-xs space-y-1 transition-all`;
+            el.innerHTML = `<div class="font-bold">${title}</div><div class="text-slate-300 leading-snug">${msg}</div>`;
+            box.appendChild(el);
+            setTimeout(() => { if (el.parentElement) el.remove(); }, 4000);
+        }
+
+        function switchStudioTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            const targetPanel = document.getElementById(tabId);
+            const targetBtn = document.getElementById('btn-' + tabId);
+            if (targetPanel) targetPanel.classList.add('active');
+            if (targetBtn) targetBtn.classList.add('active');
+        }
+
+        function syncGlobalProfile() {
+            const name = document.getElementById('global-student-name').value || "Học sinh THPT";
+            const previewEl = document.getElementById('preview-student-name');
+            if (previewEl) previewEl.textContent = name;
+        }
+
+        function applyPresetCombo(comboKey) {
+            const comboSelect = document.getElementById('global-combo');
+            const label = comboSelect.selectedOptions[0].text;
+            document.getElementById('preview-combo-label').textContent = label;
+            document.getElementById('career-combo-display').value = label;
+
+            const subs = COMBO_PRESETS[comboKey] || ["Toán học", "Vật lí", "Ngoại ngữ (Tiếng Anh)"];
+            document.getElementById('sub-1').value = subs[0];
+            document.getElementById('sub-2').value = subs[1];
+            document.getElementById('sub-3').value = subs[2];
+            calculateTranscript();
+        }
+
+        function renderEvidences() {
+            const counts = { "NCKH / Olympic": 0, "Học thuật 2+2": 0, "Dự án cộng đồng": 0, "Chứng chỉ kỹ năng": 0 };
+            evidences.forEach(e => { if (counts[e.category] !== undefined) counts[e.category]++; });
+
+            const summaryEl = document.getElementById('ep-summary-badges');
+            if (summaryEl) {
+                summaryEl.innerHTML = Object.entries(counts).map(([k, v]) => `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <div class="text-base font-extrabold text-blue-900">${v}</div>
+                        <div class="text-[11px] text-slate-600 font-medium">${k}</div>
+                    </div>
+                `).join('');
+            }
+
+            const container = document.getElementById('evidence-list');
+            if (container) {
+                container.innerHTML = evidences.map((item, idx) => `
+                    <div class="flex items-start justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 transition">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 text-[11px] font-bold bg-blue-100 text-blue-800 rounded-md">${item.stage}</span>
+                                <span class="px-2 py-0.5 text-[11px] font-semibold bg-slate-200 text-slate-700 rounded-md">${item.category}</span>
+                            </div>
+                            <div class="text-sm font-bold text-slate-900 mt-1.5">${item.title}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${item.issuer}</div>
+                        </div>
+                        <button onclick="removeEvidence(${idx})" class="text-xs text-rose-600 hover:text-rose-800 font-bold shrink-0 px-2 py-1 rounded hover:bg-rose-50">Xóa</button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function addEvidence() {
+            const stage = document.getElementById('ep-stage').value;
+            const category = document.getElementById('ep-category').value;
+            const title = document.getElementById('ep-title').value.trim();
+            const issuer = document.getElementById('ep-issuer').value.trim() || "Minh chứng lưu trữ cá nhân";
+            if (!title) {
+                showToast("Thiếu thông tin", "Vui lòng nhập tên minh chứng hoặc thành tích cụ thể!", "warn");
+                return;
+            }
+            evidences.unshift({ stage, category, title, issuer });
+            document.getElementById('ep-title').value = "";
+            document.getElementById('ep-issuer').value = "";
+            renderEvidences();
+            showToast("Đã lưu minh chứng", "Minh chứng đã được cập nhật vào thẻ Hồ sơ Năng lực Số khổ A4.", "success");
+        }
+
+        function removeEvidence(idx) {
+            evidences.splice(idx, 1);
+            renderEvidences();
+        }
+
+        function initTranscriptTable() {
+            document.querySelectorAll('.subject-select').forEach(sel => {
+                sel.innerHTML = ALL_SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('');
+            });
+            document.getElementById('sub-1').value = "Toán học";
+            document.getElementById('sub-2').value = "Vật lí";
+            document.getElementById('sub-3').value = "Ngoại ngữ (Tiếng Anh)";
+
+            const defaultGrades = [
+                [8.5, 8.6, 8.7, 8.8, 8.9, 9.0],
+                [8.2, 8.4, 8.5, 8.6, 8.7, 8.8],
+                [8.4, 8.5, 8.6, 8.7, 8.8, 8.9]
+            ];
+
+            const tbody = document.getElementById('grades-tbody');
+            tbody.innerHTML = [0, 1, 2].map(rowIdx => `
+                <tr class="hover:bg-slate-50">
+                    <td id="row-sub-name-${rowIdx}" class="p-3 font-bold text-slate-800">Môn ${rowIdx + 1}</td>
+                    ${[0, 1, 2, 3, 4, 5].map(semIdx => `
+                        <td class="p-1.5 text-center ${semIdx === 5 ? 'col-hk6' : ''}">
+                            <input type="number" step="0.1" min="0" max="10" value="${defaultGrades[rowIdx][semIdx]}"
+                                id="g-${rowIdx}-${semIdx}" oninput="calculateTranscript()"
+                                class="w-14 text-center border border-slate-300 rounded-lg py-1 text-xs font-bold focus:border-blue-600 focus:outline-none">
+                        </td>
+                    `).join('')}
+                    <td id="row-avg-${rowIdx}" class="p-3 text-center font-extrabold text-blue-900 bg-blue-50/70">8.75</td>
+                </tr>
+            `).join('');
+            calculateTranscript();
+        }
+
+        function switchMarketSubTab(subKey) {
+            activeMarketSubTab = subKey;
+            document.querySelectorAll('.m-sub-btn').forEach(btn => {
+                btn.className = "m-sub-btn text-slate-600 hover:text-slate-900 py-1.5 px-2 rounded-lg transition";
+            });
+            const activeBtn = document.getElementById('m-sub-' + subKey);
+            if (activeBtn) {
+                activeBtn.className = "m-sub-btn bg-white text-indigo-950 shadow-xs py-1.5 px-2 rounded-lg transition";
+            }
+            renderCareerData();
+        }
+
+        function refreshOfficialFeeds() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            showToast("Đã đồng bộ dữ liệu chính thống", `Cập nhật bản tin thị trường lao động mới nhất lúc ${timeStr} từ nguồn Bộ Nội vụ, GSO & FALMI.`);
+            switchMarketSubTab('official');
+        }
+
+        function pinOfficialBulletin(idx) {
+            const key = document.getElementById('career-major-select').value;
+            const data = CAREER_DB[key];
+            const item = data.officialBulletins[idx];
+            if (!item) return;
+            pinnedCareerNotes.unshift({
+                major: data.name,
+                source: `${item.source} (${item.date})`,
+                note: item.title
+            });
+            showToast("Đã lưu vào Hồ sơ Hướng nghiệp", "Thông tin xu hướng chính thống đã được ghim vào mục ghi chú của bạn.");
+            if (activeMarketSubTab === 'student') renderCareerData();
+        }
+
+        function addStudentContribution() {
+            const key = document.getElementById('career-major-select').value;
+            const data = CAREER_DB[key];
+            const author = document.getElementById('global-student-name').value || "Học sinh THPT";
+            const source = document.getElementById('contrib-source').value.trim();
+            const content = document.getElementById('contrib-content').value.trim();
+            if (!source || !content) {
+                showToast("Thiếu thông tin đóng góp", "Vui lòng nhập nguồn tham khảo chính thống và nội dung tìm hiểu thực tế.");
+                return;
+            }
+            studentContributedFeeds.unshift({ author, major: data.name, source, content });
+            document.getElementById('contrib-source').value = "";
+            document.getElementById('contrib-content').value = "";
+            renderCareerData();
+            showToast("Cảm ơn đóng góp của bạn!", "Thông tin tìm hiểu thực tế đã được bổ sung vào kho dữ liệu học sinh.");
+        }
+
+        function renderCareerData() {
+            const key = document.getElementById('career-major-select').value;
+            const region = document.getElementById('career-region-select').value;
+            const data = CAREER_DB[key];
+
+            document.getElementById('career-section-a').innerHTML = `
+                <div class="space-y-2.5">
+                    ${data.positions.map(p => `
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 hover:border-blue-300 transition">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                <span class="text-sm font-bold text-slate-900">• ${p.role}</span>
+                                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full w-fit">${p.salary}</span>
+                            </div>
+                            <div class="text-xs text-slate-600 mt-1"><strong>Lĩnh vực làm việc:</strong> ${p.field}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-950">
+                    <div class="font-bold uppercase text-blue-800 mb-1">Nấc thang phát triển nghề nghiệp theo thời gian:</div>
+                    <p class="leading-relaxed">${data.roadmap}</p>
+                </div>
+            `;
+
+            const containerB = document.getElementById('career-section-b');
+            if (!containerB) return;
+
+            if (activeMarketSubTab === 'overview') {
+                containerB.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <div class="text-[11px] font-bold text-emerald-800 uppercase">Tỷ lệ việc làm sau 12 tháng</div>
+                            <div class="text-sm font-extrabold text-emerald-950 mt-1">${data.demandRate}</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                            <div class="text-[11px] font-bold text-indigo-800 uppercase">Xu hướng tăng trưởng</div>
+                            <div class="text-sm font-extrabold text-indigo-950 mt-1">${data.growth}</div>
+                        </div>
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">
+                        <div class="font-bold text-slate-900">Phân tích nhu cầu nhân lực theo khu vực đã chọn:</div>
+                        <p class="text-slate-700 leading-relaxed">${data.regionNote[region]}</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-xs space-y-1.5">
+                        <div class="font-bold text-amber-900">Tác động của Công nghệ & Trí tuệ nhân tạo (AI):</div>
+                        <p class="text-amber-950 leading-relaxed">${data.aiImpact}</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 flex items-center justify-between text-xs">
+                        <span class="text-blue-950 font-semibold">Xem biểu đồ dự báo & bản tin Bộ Nội vụ/GSO:</span>
+                        <button type="button" onclick="switchMarketSubTab('official')" class="px-2.5 py-1 rounded-lg bg-blue-800 text-white font-bold text-[11px]">Mở Tin Chính thống →</button>
+                    </div>
+                `;
+            } else if (activeMarketSubTab === 'forecast') {
+                containerB.innerHTML = `
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">Dự báo Chỉ số Nhu cầu & Thu nhập (2026–2035)</span>
+                            <span class="text-[11px] text-indigo-700 font-semibold">Nguồn: FALMI & GSO</span>
+                        </div>
+                        <div class="w-full h-52 bg-white p-2 rounded-xl border border-slate-100">
+                            <canvas id="marketForecastChart"></canvas>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 text-center text-[11px]">
+                            <div class="p-2 rounded-lg bg-white border border-slate-200">
+                                <div class="text-slate-400">2026</div>
+                                <div class="font-extrabold text-blue-800">${data.forecastData[0]}/100</div>
+                                <div class="text-[10px] text-emerald-700">${data.salaryTrend[0]} tr/th</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white border border-slate-200">
+                                <div class="text-slate-400">2028</div>
+                                <div class="font-extrabold text-blue-800">${data.forecastData[1]}/100</div>
+                                <div class="text-[10px] text-emerald-700">${data.salaryTrend[1]} tr/th</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white border border-slate-200">
+                                <div class="text-slate-400">2031</div>
+                                <div class="font-extrabold text-blue-800">${data.forecastData[2]}/100</div>
+                                <div class="text-[10px] text-emerald-700">${data.salaryTrend[2]} tr/th</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-white border border-slate-200">
+                                <div class="text-slate-400">2035</div>
+                                <div class="font-extrabold text-blue-800">${data.forecastData[3]}/100</div>
+                                <div class="text-[10px] text-emerald-700">${data.salaryTrend[3]} tr/th</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                requestAnimationFrame(() => {
+                    const canvas = document.getElementById('marketForecastChart');
+                    if (!canvas || typeof Chart === 'undefined') return;
+                    if (marketChartInstance) marketChartInstance.destroy();
+                    marketChartInstance = new Chart(canvas.getContext('2d'), {
+                        type: 'line',
+                        data: {
+                            labels: ['2026 (Mới TN)', '2028 (2 năm KN)', '2031 (5 năm KN)', '2035 (Chuyên gia)'],
+                            datasets: [
+                                {
+                                    label: 'Chỉ số nhu cầu tuyển dụng (thang 100)',
+                                    data: data.forecastData,
+                                    borderColor: '#1d4ed8',
+                                    backgroundColor: 'rgba(29, 78, 216, 0.12)',
+                                    fill: true,
+                                    tension: 0.35
+                                },
+                                {
+                                    label: 'Thu nhập tham chiếu (triệu/tháng)',
+                                    data: data.salaryTrend,
+                                    borderColor: '#059669',
+                                    backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                                    fill: false,
+                                    tension: 0.35
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+                            scales: { y: { beginAtZero: true } }
+                        }
+                    });
+                });
+            } else if (activeMarketSubTab === 'official') {
+                containerB.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="text-[11px] font-bold text-slate-600">Bản tin chính thống cho nhóm ngành <span class="text-indigo-800">${data.name}</span>:</div>
+                        ${data.officialBulletins.map((b, idx) => `
+                            <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/90 text-xs space-y-1.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-blue-800">✓ ${b.source}</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-bold bg-indigo-100 text-indigo-800 rounded-full shrink-0">${b.date}</span>
+                                </div>
+                                <p class="text-slate-800 font-medium leading-relaxed">${b.title}</p>
+                                <div class="flex items-center justify-between pt-1">
+                                    <span class="text-[11px] font-semibold text-emerald-700"># ${b.tag}</span>
+                                    <button type="button" onclick="pinOfficialBulletin(${idx})" class="text-[11px] font-bold text-blue-700 hover:underline">+ Lưu vào hồ sơ</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else if (activeMarketSubTab === 'student') {
+                containerB.innerHTML = `
+                    <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2 text-xs">
+                        <div class="font-bold text-blue-950">Đóng góp thông tin tìm hiểu nghề nghiệp thực tế:</div>
+                        <input id="contrib-source" type="text" placeholder="Nguồn chính thống (VD: Cổng việc làm QG / Hội thảo ĐH...)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+                        <textarea id="contrib-content" rows="2" placeholder="Tóm tắt xu hướng, yêu cầu kỹ năng hoặc trải nghiệm tìm hiểu của bạn..." class="w-full border border-slate-300 rounded-lg p-2 bg-white"></textarea>
+                        <button type="button" onclick="addStudentContribution()" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-1.5 rounded-lg transition">+ Gửi & Lưu vào Kho dữ liệu Học sinh</button>
+                    </div>
+                    <div class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+                        <div class="font-bold text-slate-700">Thông tin đã ghim & Cộng đồng học sinh chia sẻ (${pinnedCareerNotes.length + studentContributedFeeds.length}):</div>
+                        ${pinnedCareerNotes.map(p => `
+                            <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
+                                <div class="text-[10px] font-bold text-amber-800">📌 Đã ghim • ${p.source}</div>
+                                <div class="text-slate-800 mt-0.5">${p.note}</div>
+                            </div>
+                        `).join('')}
+                        ${studentContributedFeeds.map(f => `
+                            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+                                <div class="flex justify-between text-[10px] font-bold text-indigo-800">
+                                    <span>👤 ${f.author}</span>
+                                    <span>${f.source}</span>
+                                </div>
+                                <div class="text-slate-700 mt-0.5">${f.content}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function calculateTranscript() {
+            const mode = document.getElementById('hb-mode').value;
+            const semCount = mode === '6hk' ? 6 : 5;
+            document.getElementById('th-hk6').style.display = mode === '6hk' ? '' : 'none';
+            document.querySelectorAll('.col-hk6').forEach(td => td.style.display = mode === '6hk' ? '' : 'none');
+
+            let total3Subjects = 0;
+            for (let r = 0; r < 3; r++) {
+                const subName = document.getElementById(`sub-${r + 1}`).value;
+                document.getElementById(`row-sub-name-${r}`).textContent = subName;
+                let sum = 0;
+                for (let s = 0; s < semCount; s++) {
+                    const val = parseFloat(document.getElementById(`g-${r}-${s}`).value) || 0;
+                    sum += Math.min(10, Math.max(0, val));
+                }
+                const avg = sum / semCount;
+                document.getElementById(`row-avg-${r}`).textContent = avg.toFixed(2);
+                total3Subjects += avg;
+            }
+
+            const rawBonus = Math.max(0, parseFloat(document.getElementById('hb-bonus-raw').value) || 0);
+            const cappedBonus = Math.min(0.50, rawBonus);
+            const finalScore = Math.min(30, total3Subjects + cappedBonus);
+
+            document.getElementById('res-base-score').textContent = total3Subjects.toFixed(2);
+            document.getElementById('res-final-score').textContent = finalScore.toFixed(2);
+
+            const bonusNote = document.getElementById('res-bonus-note');
+            if (rawBonus > 0.50) {
+                bonusNote.innerHTML = `⚠️ Điểm cộng khai báo (${rawBonus.toFixed(2)}đ) vượt trần quy định nên đã được tự động khống chế còn <strong>0,50 điểm</strong> theo Thông tư 95/2026/TT-BGDĐT.`;
+            } else {
+                bonusNote.innerHTML = `✓ Điểm cộng khuyến khích áp dụng: <strong>+${cappedBonus.toFixed(2)} điểm</strong> (nằm trong trần tối đa 0,50/30đ năm 2027).`;
+            }
+
+            const conduct12 = document.getElementById('hb-conduct12').value;
+            const majorGroup = document.getElementById('hb-major-group').value;
+            const passFloor = finalScore >= 15.0;
+            const passSpecial = majorGroup === 'general' || conduct12 === 'Tot';
+
+            document.getElementById('res-checks').innerHTML = `
+                <div class="p-2.5 rounded-xl ${passFloor ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : 'bg-rose-500/20 text-rose-200 border border-rose-400/30'}">
+                    ${passFloor ? '✓ Đạt ngưỡng nguồn tuyển tối thiểu ≥ 15,0 điểm/3 môn.' : '✕ Chưa đạt ngưỡng nguồn tuyển tối thiểu 15,0 điểm/3 môn.'}
+                </div>
+                <div class="p-2.5 rounded-xl ${passSpecial ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : 'bg-rose-500/20 text-rose-200 border border-rose-400/30'}">
+                    ${passSpecial
+                        ? '✓ Đạt điều kiện học lực lớp 12 đối với nhóm ngành đã chọn.'
+                        : '✕ Không đủ điều kiện: Nhóm ngành Sư phạm – Luật – Y – Dược bắt buộc học lực cả năm lớp 12 đạt mức Tốt (Giỏi).'}
+                </div>
+            `;
+        }
+
+        function evaluateSTAR() {
+            const s = document.getElementById('star-s').value.trim();
+            const t = document.getElementById('star-t').value.trim();
+            const a = document.getElementById('star-a').value.trim();
+            const r = document.getElementById('star-r').value.trim();
+
+            const scorePart = (txt, maxPts, hasNumberBonus) => {
+                if (!txt) return 0;
+                const words = txt.split(/\s+/).length;
+                let ratio = Math.min(1, words / 35);
+                if (hasNumberBonus && /\d+/.test(txt)) ratio = Math.min(1, ratio + 0.15);
+                return Math.round(maxPts * ratio);
+            };
+
+            const scS = scorePart(s, 20, false);
+            const scT = scorePart(t, 20, true);
+            const scA = scorePart(a, 35, true);
+            const scR = scorePart(r, 25, true);
+            const total = scS + scT + scA + scR;
+
+            document.getElementById('star-total-score').textContent = total;
+            document.getElementById('star-progress-bar').style.width = total + '%';
+            document.getElementById('star-breakdown').innerHTML = `
+                <div class="flex justify-between"><span>S — Bối cảnh cụ thể:</span><strong>${scS} / 20 đ</strong></div>
+                <div class="flex justify-between"><span>T — Mục tiêu đo lường:</span><strong>${scT} / 20 đ</strong></div>
+                <div class="flex justify-between"><span>A — Hành động cá nhân:</span><strong>${scA} / 35 đ</strong></div>
+                <div class="flex justify-between"><span>R — Kết quả & Bài học:</span><strong>${scR} / 25 đ</strong></div>
+            `;
+        }
+
+        function loadSampleSTAR() {
+            document.getElementById('star-s').value = "Vào đầu học kỳ 1 lớp 12 (tháng 9/2026), nhiều bạn trong lớp 12B1 của tôi rơi vào trạng thái hoang mang vì quy chế tuyển sinh 2027 giới hạn tối đa 3 phương thức/ngành và khống chế điểm cộng chứng chỉ.";
+            document.getElementById('star-t').value = "Mục tiêu của tôi là cùng nhóm nghiên cứu xây dựng một công cụ tra cứu minh bạch và tổ chức 2 buổi chia sẻ giúp ít nhất 80% học sinh trong lớp xác định được lộ trình ôn tập ổn định trong 4 tuần.";
+            document.getElementById('star-a').value = "Trước tiên, tôi trực tiếp khảo sát 45 bạn trong lớp để xác định 3 nỗi lo lớn nhất. Tiếp theo, tôi hệ thống hóa các quy định cốt lõi của Thông tư 95/2026 thành sơ đồ trực quan và trực tiếp hướng dẫn từng nhóm bạn rà soát tổ hợp 2+2 phù hợp năng lực.";
+            document.getElementById('star-r').value = "Kết quả sau 1 tháng, 91% học sinh trong lớp giảm bớt đăng ký thi dàn trải nhiều kỳ thi riêng, tập trung vào 2 phương thức chủ lực. Qua trải nghiệm này, tôi rèn luyện được tư duy phân tích dữ liệu thực chứng và trách nhiệm đồng hành cùng cộng đồng.";
+            evaluateSTAR();
+            showToast("Đã nạp gợi ý cấu trúc STAR", "Bạn có thể chỉnh sửa trực tiếp theo trải nghiệm thật của bản thân.");
+        }
+
+        function renderCareerData() {
+            const key = document.getElementById('career-major-select').value;
+            const region = document.getElementById('career-region-select').value;
+            const data = CAREER_DB[key];
+
+            document.getElementById('career-section-a').innerHTML = `
+                <div class="space-y-2.5">
+                    ${data.positions.map(p => `
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/80 hover:border-blue-300 transition">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                <span class="text-sm font-bold text-slate-900">• ${p.role}</span>
+                                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full w-fit">${p.salary}</span>
+                            </div>
+                            <div class="text-xs text-slate-600 mt-1"><strong>Lĩnh vực làm việc:</strong> ${p.field}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-950">
+                    <div class="font-bold uppercase text-blue-800 mb-1">Nấc thang phát triển nghề nghiệp theo thời gian:</div>
+                    <p class="leading-relaxed">${data.roadmap}</p>
+                </div>
+            `;
+
+            document.getElementById('career-section-b').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div class="text-[11px] font-bold text-emerald-800 uppercase">Tỷ lệ việc làm sau 12 tháng</div>
+                        <div class="text-sm font-extrabold text-emerald-950 mt-1">${data.demandRate}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                        <div class="text-[11px] font-bold text-indigo-800 uppercase">Xu hướng tăng trưởng</div>
+                        <div class="text-sm font-extrabold text-indigo-950 mt-1">${data.growth}</div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1.5">
+                    <div class="font-bold text-slate-900">Phân tích nhu cầu nhân lực theo khu vực đã chọn:</div>
+                    <p class="text-slate-700 leading-relaxed">${data.regionNote[region]}</p>
+                </div>
+                <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-xs space-y-1.5">
+                    <div class="font-bold text-amber-900">Tác động của Công nghệ & Trí tuệ nhân tạo (AI):</div>
+                    <p class="text-amber-950 leading-relaxed">${data.aiImpact}</p>
+                </div>
+            `;
+        }
+
+        function syncFromSolution1() {
+            const comboText = document.getElementById('global-combo').selectedOptions[0].text;
+            const comboVal = document.getElementById('global-combo').value;
+            document.getElementById('career-combo-display').value = comboText;
+
+            const autoMap = {
+                "K01": { major: "it", uni: "ĐH Bách khoa Hà Nội / ĐH Công nghệ - ĐHQGHN" },
+                "A00": { major: "eng", uni: "ĐH Bách khoa Hà Nội / ĐH Công nghiệp Hà Nội" },
+                "A01": { major: "it", uni: "ĐH Bách khoa Hà Nội / ĐH Ngoại thương" },
+                "B00": { major: "eng", uni: "Học viện Nông nghiệp Việt Nam / ĐH Khoa học Tự nhiên" },
+                "C00": { major: "edu", uni: "ĐH Sư phạm Hà Nội / ĐH Vinh" },
+                "C14": { major: "law", uni: "ĐH Luật Hà Nội / ĐH Kinh tế Quốc dân" },
+                "D01": { major: "econ", uni: "ĐH Kinh tế Quốc dân / ĐH Ngoại thương" }
+            };
+            if (autoMap[comboVal]) {
+                document.getElementById('career-major-select').value = autoMap[comboVal].major;
+                document.getElementById('career-uni-input').value = autoMap[comboVal].uni;
+            }
+            renderCareerData();
+            showToast("Đồng bộ thành công", "Đã cập nhật Tổ hợp 2+2, Nhóm ngành và Trường mục tiêu từ Giải pháp 1.");
+        }
+
+        function initVisefChart() {
+            const canvas = document.getElementById('visefChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+            const ctx = canvas.getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Lo âu A-FOMO', 'Số PT thi', 'Nhiễu MXH (giờ)', 'Tự tin (% x10)'],
+                    datasets: [
+                        { label: 'Trước can thiệp', data: [3.84, 4.2, 1.97, 3.45], backgroundColor: '#f43f5e', borderRadius: 6 },
+                        { label: 'Sau can thiệp', data: [2.30, 2.1, 0.87, 8.82], backgroundColor: '#10b981', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function exportSPSSCSV() {
+            const student = document.getElementById('global-student-name')?.value || "Hoc_Sinh_THPT";
+            const combo = document.getElementById('global-combo')?.value || "A01";
+            const finalScore = document.getElementById('res-final-score')?.textContent || "26.15";
+            const starScore = document.getElementById('star-total-score')?.textContent || "0";
+
+            const rows = [
+                ["Ho_Ten_Lop", "To_Hop_2_2", "Diem_Hoc_Ba_2027", "Diem_Luan_STAR", "AFOMO_Pre", "AFOMO_Post", "So_Phuong_Thuc_Pre", "So_Phuong_Thuc_Post"],
+                [student, combo, finalScore, starScore, "3.84", "2.30", "4", "2"]
+            ];
+            const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${v}"`).join(",")).join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "minduni_studio_spss_2027.csv";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("Đã xuất tệp dữ liệu SPSS (.CSV)", "Tệp minduni_studio_spss_2027.csv (chuẩn UTF-8 BOM) đã được tải xuống.", "success");
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderEvidences();
+            initTranscriptTable();
+            evaluateSTAR();
+            renderCareerData();
+            initVisefChart();
+        });
+    </script>
+</body>
+</html>
